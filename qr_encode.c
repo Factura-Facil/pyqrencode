@@ -12,7 +12,9 @@
 static PyObject *encode(PyObject *self, PyObject *args)
 {
     char *str;
-    int i, version, level, hint, case_sensitive, num_pixels;
+    int i, version, level, hint, case_sensitive;
+    /* PY_SSIZE_T_CLEAN: el largo de "y#" es Py_ssize_t, no int. */
+    Py_ssize_t num_pixels;
     QRcode *code;
     PyObject *ret;
 
@@ -38,7 +40,9 @@ static PyObject *encode(PyObject *self, PyObject *args)
 static PyObject *encode_bytes(PyObject *self, PyObject *args)
 {
     char *str;
-    int size, i, version, level, num_pixels;
+    int i, version, level;
+    /* PY_SSIZE_T_CLEAN: los largos de "y#" son Py_ssize_t, no int. */
+    Py_ssize_t size, num_pixels;
     QRcode *code;
     PyObject *ret;
 
@@ -46,7 +50,7 @@ static PyObject *encode_bytes(PyObject *self, PyObject *args)
                          &str, &size, &version, &level))
         return NULL;
 
-    code = QRcode_encodeData(size, str, version, level);
+    code = QRcode_encodeData((int)size, (const unsigned char *)str, version, level);
     if (!code) {
         return Py_BuildValue("");
     }
